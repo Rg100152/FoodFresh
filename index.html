@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodFresh - Smart Food Freshness Checker</title>
+    <style>
+        /* ===== CSS Variables & Theme ===== */
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-dark: #1b5e20;
+            --primary-gradient: linear-gradient(135deg, #2e7d32, #43a047, #66bb6a);
+            --secondary: #ff8f00;
+            --danger: #d32f2f;
+            --danger-light: #ef5350;
+            --warning: #f57c00;
+            --success: #388e3c;
+            --bg-primary: #f0f4f0;
+            --bg-card: #ffffff;
+            --bg-input: #f5f8f5;
+            --text-primary: #1a2e1a;
+            --text-secondary: #4a5a4a;
+            --text-muted: #7a8a7a;
+            --border-color: rgba(46, 125, 50, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0f1a0f;
+            --bg-card: #1a2a1a;
+            --bg-input: #1f2f1f;
+            --text-primary: #e8f0e8;
+            --text-secondary: #a8b8a8;
+            --text-muted: #6a7a6a;
+            --border-color: rgba(76, 175, 80, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== Reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 10px; }
+
+        /* ===== App Layout ===== */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .brand .logo {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .header .brand span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== Theme Toggle ===== */
+        .theme-toggle {
+            width: 48px;
+            height: 26px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .theme-toggle .slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3);
+        }
+
+        .theme-toggle.active .slider {
+            transform: translateX(22px);
+        }
+
+        .theme-toggle .sun,
+        .theme-toggle .moon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            pointer-events: none;
+        }
+        .theme-toggle .sun { left: 6px; opacity: 0.6; }
+        .theme-toggle .moon { right: 6px; opacity: 0.6; }
+        .theme-toggle.active .sun { opacity: 1; }
+        .theme-toggle.active .moon { opacity: 0.3; }
+
+        /* ===== Buttons ===== */
+        .btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(46, 125, 50, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-outline:hover {
+            background: var(--bg-input);
+            border-color: var(--primary);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #d32f2f, #ef5350);
+            color: white;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-header h3 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* ===== Stats Grid ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card .icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .stat-card .value {
+            font-size: 26px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ===== Scan Area ===== */
+        .scan-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .scan-box {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .scan-box:hover {
+            border-color: var(--primary);
+            background: var(--bg-input);
+        }
+
+        .scan-box .icon {
+            font-size: 48px;
+        }
+
+        .scan-box .title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .scan-box .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .scan-box input[type="file"] {
+            display: none;
+        }
+
+        /* ===== Result Display ===== */
+        .result-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .freshness-meter {
+            position: relative;
+            height: 12px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .freshness-meter .fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 1s ease;
+            background: var(--primary-gradient);
+        }
+
+        .freshness-meter .fill.warning {
+            background: linear-gradient(135deg, #f57c00, #ffb300);
+        }
+
+        .freshness-meter .fill.danger {
+            background: linear-gradient(135deg, #d32f2f, #ef5350);
+        }
+
+        .freshness-score {
+            font-size: 42px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-badge.fresh { background: rgba(46, 125, 50, 0.15); color: var(--success); }
+        .status-badge.medium { background: rgba(245, 124, 0, 0.15); color: var(--warning); }
+        .status-badge.rotten { background: rgba(211, 47, 47, 0.15); color: var(--danger); }
+
+        /* ===== Pantry List ===== */
+        .pantry-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .pantry-item:hover {
+            background: var(--bg-input);
+        }
+
+        .pantry-item:last-child {
+            border-bottom: none;
+        }
+
+        .pantry-item .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pantry-item .info .emoji {
+            font-size: 24px;
+        }
+
+        .pantry-item .info .name {
+            font-weight: 600;
+        }
+
+        .pantry-item .info .meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pantry-item .status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* ===== Form ===== */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+        }
+
+        .modal-header .close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .modal-header .close:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.4s ease;
+            max-width: 380px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.warning { border-left: 4px solid var(--warning); }
+        .toast.info { border-left: 4px solid var(--primary); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .scan-area {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .app-container {
+                padding: 12px 16px 30px;
+            }
+
+            .header {
+                padding: 14px 16px;
+            }
+
+            .header .brand {
+                font-size: 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .freshness-score {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions .btn span {
+                display: none;
+            }
+        }
+
+        /* ===== Utilities ===== */
+        .flex { display: flex; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-muted); }
+        .text-sm { font-size: 13px; }
+        .w-full { width: 100%; }
+        .hidden { display: none; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .icon { font-size: 48px; display: block; margin-bottom: 12px; }
+        .empty-state h4 { color: var(--text-primary); margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- ====== TOAST CONTAINER ====== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ====== MODAL ====== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add to Pantry</h3>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="modalConfirmBtn">Add Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== APP ====== -->
+    <div class="app-container">
+
+        <!-- ====== HEADER ====== -->
+        <header class="header">
+            <div class="brand">
+                <div class="logo">🥗</div>
+                <span>FoodFresh</span>
+            </div>
+            <div class="header-actions">
+                <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                    <span class="sun">☀️</span>
+                    <span class="moon">🌙</span>
+                    <div class="slider"></div>
+                </div>
+                <button class="btn btn-primary" onclick="openAddItemModal()">➕ Add Item</button>
+            </div>
+        </header>
+
+        <!-- ====== STATS ====== -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="icon">📦</span>
+                <div class="value" id="totalItems">12</div>
+                <div class="label">Total Items</div>
+            </div>
+            <div class="stat-card">
+                <span class="icon">✅</span>
+                <div class="value" id="freshItems">7</div>
+                <div class="label">Fresh Items</div>
+            </div>
+            <div class="stat-card">
+                <span class="icon">⚠️</span>
+                <div class="value" id="expiringItems">3</div>
+                <div class="label">Expiring Soon</div>
+            </div>
+            <div class="stat-card">
+                <span class="icon">❌</span>
+                <div class="value" id="rottenItems">2</div>
+                <div class="label">Rotten Items</div>
+            </div>
+        </div>
+
+        <!-- ====== SCAN SECTION ====== -->
+        <div class="scan-area">
+            <div class="scan-box" onclick="document.getElementById('imageInput').click()">
+                <span class="icon">📸</span>
+                <div class="title">Scan with Camera</div>
+                <div class="subtitle">Take a photo of fruits or vegetables to check freshness</div>
+                <input type="file" id="imageInput" accept="image/*" capture="environment" onchange="handleImageScan(event)">
+            </div>
+            <div class="scan-box" onclick="document.getElementById('barcodeInput').click()">
+                <span class="icon">📱</span>
+                <div class="title">Scan Barcode</div>
+                <div class="subtitle">Scan product barcode to check expiry date</div>
+                <input type="file" id="barcodeInput" accept="image/*" capture="environment" onchange="handleBarcodeScan(event)">
+            </div>
+        </div>
+
+        <!-- ====== RESULT CARD ====== -->
+        <div class="card result-card" id="resultCard">
+            <div class="card-header">
+                <h3>🔍 Scan Result</h3>
+                <button class="btn btn-sm btn-outline" onclick="clearResult()">✕ Clear</button>
+            </div>
+            <div class="card-body">
+                <div class="flex-between">
+                    <div>
+                        <div class="text-muted text-sm">Item</div>
+                        <h2 id="resultName">Tomato</h2>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-muted text-sm">Freshness Score</div>
+                        <div class="freshness-score" id="resultScore">92%</div>
+                    </div>
+                </div>
+
+                <div class="freshness-meter">
+                    <div class="fill" id="resultMeter" style="width:92%"></div>
+                </div>
+
+                <div class="flex-between mt-2">
+                    <div>
+                        <span class="status-badge fresh" id="resultStatus">✅ Fresh</span>
+                    </div>
+                    <div class="text-sm text-muted">
+                        Shelf Life: <strong id="resultShelfLife">5 days</strong>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-4">
+                    <button class="btn btn-primary btn-sm" onclick="addToPantryFromResult()">📥 Add to Pantry</button>
+                    <button class="btn btn-outline btn-sm" onclick="clearResult()">🔄 Scan Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== PANTRY SECTION ====== -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📋 My Pantry</h3>
+                <div class="flex gap-2">
+                    <select id="filterStatus" onchange="renderPantry()" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-primary);font-size:13px;">
+                        <option value="all">All Items</option>
+                        <option value="fresh">Fresh</option>
+                        <option value="medium">Medium</option>
+                        <option value="rotten">Rotten</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="openAddItemModal()">+ Add</button>
+                </div>
+            </div>
+            <div class="card-body" id="pantryList">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ====== JAVASCRIPT ====== -->
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        const state = {
+            theme: 'light',
+            pantry: [
+                { id: 1, name: 'Tomato', emoji: '🍅', category: 'Vegetable', expiryDate: '2026-08-20', freshness: 'fresh', score: 92, shelfLife: '5 days' },
+                { id: 2, name: 'Apple', emoji: '🍎', category: 'Fruit', expiryDate: '2026-08-25', freshness: 'fresh', score: 95, shelfLife: '7 days' },
+                { id: 3, name: 'Milk', emoji: '🥛', category: 'Dairy', expiryDate: '2026-08-16', freshness: 'medium', score: 65, shelfLife: '2 days' },
+                { id: 4, name: 'Spinach', emoji: '🥬', category: 'Vegetable', expiryDate: '2026-08-12', freshness: 'rotten', score: 25, shelfLife: 'Expired' },
+                { id: 5, name: 'Chicken', emoji: '🍗', category: 'Meat', expiryDate: '2026-08-14', freshness: 'medium', score: 55, shelfLife: '1 day' },
+                { id: 6, name: 'Banana', emoji: '🍌', category: 'Fruit', expiryDate: '2026-08-18', freshness: 'fresh', score: 88, shelfLife: '4 days' },
+            ],
+            nextId: 7,
+            currentScanResult: null
+        };
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            state.theme = newTheme;
+            document.getElementById('themeToggle').classList.toggle('active');
+            localStorage.setItem('theme', newTheme);
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            state.theme = saved;
+            if (saved === 'dark') {
+                document.getElementById('themeToggle').classList.add('active');
+            }
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(40px)';
+                setTimeout(() => toast.remove(), 400);
+            }, 3500);
+        }
+
+        // ============================================================
+        // MODAL
+        // ============================================================
+        function openModal(title, bodyHTML, confirmText = 'Confirm', onConfirm = null) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = bodyHTML;
+            document.getElementById('modalConfirmBtn').textContent = confirmText;
+            document.getElementById('modalOverlay').classList.add('show');
+
+            const newBtn = document.getElementById('modalConfirmBtn').cloneNode(true);
+            document.getElementById('modalConfirmBtn').replaceWith(newBtn);
+            newBtn.addEventListener('click', () => {
+                if (onConfirm) onConfirm();
+                else closeModal();
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // ============================================================
+        // ADD ITEM MODAL
+        // ============================================================
+        function openAddItemModal() {
+            const formHTML = `
+                <form id="addItemForm" onsubmit="event.preventDefault(); submitAddItem();">
+                    <div class="form-group">
+                        <label>Item Name <span class="text-muted">*</span></label>
+                        <input type="text" id="itemName" placeholder="e.g., Tomato" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Emoji</label>
+                            <input type="text" id="itemEmoji" placeholder="🍅" maxlength="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="itemCategory">
+                                <option value="Fruit">Fruit</option>
+                                <option value="Vegetable" selected>Vegetable</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Meat">Meat</option>
+                                <option value="Grains">Grains</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Date <span class="text-muted">*</span></label>
+                        <input type="date" id="itemExpiry" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Freshness Status</label>
+                        <select id="itemFreshness">
+                            <option value="fresh">Fresh</option>
+                            <option value="medium">Medium</option>
+                            <option value="rotten">Rotten</option>
+                        </select>
+                    </div>
+                </form>
+            `;
+            openModal('Add Item to Pantry', formHTML, 'Add Item', () => {
+                submitAddItem();
+            });
+            // Set default date (7 days from now)
+            const dateInput = document.getElementById('itemExpiry');
+            if (dateInput) {
+                const d = new Date();
+                d.setDate(d.getDate() + 7);
+                dateInput.value = d.toISOString().split('T')[0];
+            }
+        }
+
+        function submitAddItem() {
+            const name = document.getElementById('itemName')?.value.trim();
+            const emoji = document.getElementById('itemEmoji')?.value.trim() || '📦';
+            const category = document.getElementById('itemCategory')?.value;
+            const expiryDate = document.getElementById('itemExpiry')?.value;
+            const freshness = document.getElementById('itemFreshness')?.value;
+
+            if (!name || !expiryDate) {
+                showToast('Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // Calculate score based on freshness
+            const scores = { fresh: 85 + Math.floor(Math.random() * 15), medium: 50 + Math.floor(Math.random() * 30), rotten: 10 + Math
+                    .floor(Math.random() * 30) };
+            const score = scores[freshness] || 80;
+
+            const shelfLifeMap = {
+                fresh: `${Math.floor(Math.random() * 5) + 3} days`,
+                medium: `${Math.floor(Math.random() * 2) + 1} days`,
+                rotten: 'Expired'
+            };
+
+            state.pantry.push({
+                id: state.nextId++,
+                name,
+                emoji,
+                category,
+                expiryDate,
+                freshness,
+                score,
+                shelfLife: shelfLifeMap[freshness]
+            });
+
+            closeModal();
+            renderPantry();
+            updateStats();
+            showToast(`✅ ${name} added to pantry!`, 'success');
+        }
+
+        // ============================================================
+        // SCAN FUNCTIONS
+        // ============================================================
+        function handleImageScan(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast('🔍 Analyzing image...', 'info');
+
+            // Simulate AI analysis
+            setTimeout(() => {
+                const items = [
+                    { name: 'Tomato', emoji: '🍅', score: 92, freshness: 'fresh', shelfLife: '5 days' },
+                    { name: 'Apple', emoji: '🍎', score: 95, freshness: 'fresh', shelfLife: '7 days' },
+                    { name: 'Banana', emoji: '🍌', score: 78, freshness: 'medium', shelfLife: '3 days' },
+                    { name: 'Strawberry', emoji: '🍓', score: 45, freshness: 'medium', shelfLife: '2 days' },
+                    { name: 'Lettuce', emoji: '🥬', score: 22, freshness: 'rotten', shelfLife: 'Expired' },
+                ];
+                const result = items[Math.floor(Math.random() * items.length)];
+                showScanResult(result);
+                event.target.value = '';
+            }, 1500);
+        }
+
+        function handleBarcodeScan(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast('📱 Scanning barcode...', 'info');
+
+            setTimeout(() => {
+                const products = [
+                    { name: 'Amul Milk', emoji: '🥛', score: 65, freshness: 'medium', shelfLife: '2 days' },
+                    { name: 'Bread', emoji: '🍞', score: 55, freshness: 'medium', shelfLife: '1 day' },
+                    { name: 'Cheddar Cheese', emoji: '🧀', score: 88, freshness: 'fresh', shelfLife: '6 days' },
+                    { name: 'Yogurt', emoji: '🥄', score: 35, freshness: 'rotten', shelfLife: 'Expired' },
+                ];
+                const result = products[Math.floor(Math.random() * products.length)];
+                showScanResult(result);
+                event.target.value = '';
+            }, 1200);
+        }
+
+        function showScanResult(result) {
+            state.currentScanResult = result;
+            const card = document.getElementById('resultCard');
+            card.classList.add('show');
+
+            document.getElementById('resultName').textContent = `${result.emoji} ${result.name}`;
+            document.getElementById('resultScore').textContent = `${result.score}%`;
+
+            const meter = document.getElementById('resultMeter');
+            meter.style.width = `${result.score}%`;
+            meter.className = 'fill';
+            if (result.score < 30) meter.classList.add('danger');
+            else if (result.score < 60) meter.classList.add('warning');
+
+            const statusEl = document.getElementById('resultStatus');
+            statusEl.className = `status-badge ${result.freshness}`;
+            const labels = { fresh: '✅ Fresh', medium: '⚠️ Medium', rotten: '❌ Rotten' };
+            statusEl.textContent = labels[result.freshness] || result.freshness;
+
+            document.getElementById('resultShelfLife').textContent = result.shelfLife;
+
+            // Scroll to result
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function clearResult() {
+            document.getElementById('resultCard').classList.remove('show');
+            state.currentScanResult = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('barcodeInput').value = '';
+        }
+
+        function addToPantryFromResult() {
+            const result = state.currentScanResult;
+            if (!result) {
+                showToast('No scan result to add.', 'warning');
+                return;
+            }
+
+            const today = new Date();
+            const expiryDate = new Date();
+            const days = parseInt(result.shelfLife) || 3;
+            expiryDate.setDate(today.getDate() + days);
+
+            state.pantry.push({
+                id: state.nextId++,
+                name: result.name,
+                emoji: result.emoji,
+                category: 'Scanned',
+                expiryDate: expiryDate.toISOString().split('T')[0],
+                freshness: result.freshness,
+                score: result.score,
+                shelfLife: result.shelfLife
+            });
+
+            renderPantry();
+            updateStats();
+            clearResult();
+            showToast(`✅ ${result.name} added to pantry from scan!`, 'success');
+        }
+
+        // ============================================================
+        // PANTRY RENDER
+        // ============================================================
+        function renderPantry() {
+            const container = document.getElementById('pantryList');
+            const filter = document.getElementById('filterStatus').value;
+            let items = state.pantry;
+
+            if (filter !== 'all') {
+                items = items.filter(item => item.freshness === filter);
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">📭</span>
+                        <h4>No items in pantry</h4>
+                        <p class="text-muted">Add items using the scan feature or manual entry</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="pantry-item">
+                    <div class="info">
+                        <span class="emoji">${item.emoji || '📦'}</span>
+                        <div>
+                            <div class="name">${item.name}</div>
+                            <div class="meta">${item.category} • Expires: ${item.expiryDate}</div>
+                        </div>
+                    </div>
+                    <div class="status">
+                        <span class="status-badge ${item.freshness}">${item.freshness.toUpperCase()}</span>
+                        <span class="text-sm text-muted">${item.score}%</span>
+                        <button class="btn btn-sm btn-danger" onclick="removeItem(${item.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeItem(id) {
+            if (confirm('Remove this item from pantry?')) {
+                state.pantry = state.pantry.filter(item => item.id !== id);
+                renderPantry();
+                updateStats();
+                showToast('Item removed from pantry.', 'info');
+            }
+        }
+
+        // ============================================================
+        // STATS
+        // ============================================================
+        function updateStats() {
+            const total = state.pantry.length;
+            const fresh = state.pantry.filter(i => i.freshness === 'fresh').length;
+            const medium = state.pantry.filter(i => i.freshness === 'medium').length;
+            const rotten = state.pantry.filter(i => i.freshness === 'rotten').length;
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('freshItems').textContent = fresh;
+            document.getElementById('expiringItems').textContent = medium;
+            document.getElementById('rottenItems').textContent = rotten;
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        loadTheme();
+        renderPantry();
+        updateStats();
+
+        // Keyboard shortcut: Escape to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        console.log('🥗 FoodFresh — Smart Food Freshness Checker loaded!');
+        console.log('📸 Use the camera or barcode scanner to check food freshness.');
+        console.log(`📦 ${state.pantry.length} items in pantry.`);
+    </script>
+
+</body>
+</html>
